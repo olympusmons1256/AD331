@@ -12,5 +12,7 @@ This directory contains each weekly project for the AD331 course.
   - Week 5 project for semantic document search and empirical retrieval benchmarking.
 - `week-06-production-two-stage-rag-pipeline-query-rewriting-cross-encoder-reranking-adaptive-web-fallback/`
   - Week 6 project for two-stage RAG, conversation-aware query expansion, reranking, and optional web fallback.
+- `week-07-model-context-protocol-agent-tools-zero-trust-assistant/`
+  - Week 7 project for a zero-trust MCP assistant with read-only SQL, live weather, safe arithmetic, and a Streamlit host.
 
 Add new projects here as the term progresses.
