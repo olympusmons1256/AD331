@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stategraph-react-agent"
+version = "0.1.0"
+description = "A checkpointed ReAct operations agent with bounded execution and human approvals"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "langgraph>=0.2.60,<2",
+  "langgraph-checkpoint-sqlite>=2.0.10,<4",
+  "langchain-openai>=0.3.0,<2",
+  "python-dotenv>=1.0,<2",
+  "streamlit>=1.39,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src", "src.*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
