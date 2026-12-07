@@ -1,0 +1,26 @@
+[project]
+name = "multimodal-grounding-backend"
+version = "0.1.0"
+description = "FastAPI multimodal image and audio grounding service"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.32,<1",
+  "openai>=1.66,<2",
+  "pydantic>=2.9,<3",
+  "pillow>=11,<13",
+  "python-multipart>=0.0.20,<1",
+  "python-dotenv>=1,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8,<10",
+  "pytest-asyncio>=0.24,<1",
+  "httpx>=0.28,<1",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_mode = "auto"

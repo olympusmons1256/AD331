@@ -14,5 +14,9 @@ This directory contains each weekly project for the AD331 course.
   - Week 6 project for two-stage RAG, conversation-aware query expansion, reranking, and optional web fallback.
 - `week-07-model-context-protocol-agent-tools-zero-trust-assistant/`
   - Week 7 project for a zero-trust MCP assistant with read-only SQL, live weather, safe arithmetic, and a Streamlit host.
+- `week-08-state-graph-governed-react-agent-hitl-operations/`
+  - Week 8 project for a checkpointed LangGraph ReAct agent with human approvals and duplicate-call protection.
+- `week-10-multimodal-grounding-inspection-assistant/`
+  - Week 10 project for image/audio multimodal grounding with FastAPI, Whisper, GPT-4o, SSE, and a responsive Next.js canvas.
 
 Add new projects here as the term progresses.
