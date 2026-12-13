@@ -1,0 +1,48 @@
+services:
+  api:
+    build: .
+    environment:
+      DEMO_MODE: ${DEMO_MODE:-true}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-text-embedding-3-small}
+      REDIS_URL: redis://redis:6379/0
+      SEMANTIC_CACHE_THRESHOLD: ${SEMANTIC_CACHE_THRESHOLD:-0.95}
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-86400}
+      INPUT_PRICE_PER_MILLION: ${INPUT_PRICE_PER_MILLION:-0.15}
+      OUTPUT_PRICE_PER_MILLION: ${OUTPUT_PRICE_PER_MILLION:-0.60}
+      EMBEDDING_PRICE_PER_MILLION: ${EMBEDDING_PRICE_PER_MILLION:-0.02}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+      JAEGER_UI_URL: ${JAEGER_UI_URL:-http://localhost:16686}
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+      jaeger:
+        condition: service_started
+    networks: [backend, outbound]
+  redis:
+    image: redis/redis-stack-server:7.4.0-v8
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "127.0.0.1:${JAEGER_PORT:-16686}:16686"
+    networks: [backend, frontend]
+volumes:
+  redis_data:
+networks:
+  backend:
+    internal: true
+  outbound:
+  frontend:
