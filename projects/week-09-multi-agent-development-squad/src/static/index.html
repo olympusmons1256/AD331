@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Multi-Agent Development Squad</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101725; color: #e9f1fb; }
+    main { max-width: 1050px; margin: auto; padding: 2rem; }
+    section { background: #1b2639; padding: 1.2rem; border-radius: .7rem; margin: 1rem 0; }
+    textarea, button { font: inherit; border-radius: .4rem; padding: .7rem; }
+    textarea { box-sizing: border-box; width: 100%; min-height: 100px; background: #101725; color: white; }
+    button { background: #218779; color: white; border: 0; cursor: pointer; margin-top: .8rem; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; } label { display: block; margin-top: .8rem; }
+    .muted { color: #abbad0; } .error { color: #ffb1ab; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Multi-Agent Development Squad</h1>
+  <p class="muted">Spec → Coder → isolated QA → revision, up to four attempts.</p>
+  <section>
+    <form id="form">
+      <label for="request">Product request</label>
+      <textarea id="request" maxlength="4000" required>Build a thread-safe token bucket rate limiter with burst capacity and refill.</textarea>
+      <label><input id="inject" type="checkbox"> Inject a bug on the first attempt (demo mode only)</label>
+      <button type="submit">Run squad</button>
+    </form>
+    <p id="error" class="error" role="alert"></p>
+  </section>
+  <section><h2>Live timeline</h2><pre id="timeline">No run yet.</pre></section>
+  <section><h2>Final result</h2><pre id="result">No run yet.</pre></section>
+  <section><h2>Generated code</h2><pre id="code">No run yet.</pre></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+$("form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = $("form").querySelector("button");
+  button.disabled = true;
+  $("error").textContent = "";
+  $("timeline").textContent = "";
+  $("result").textContent = "Running...";
+  $("code").textContent = "";
+  try {
+    const response = await fetch("/api/run", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({request: $("request").value, inject_bug: $("inject").checked})
+    });
+    if (!response.ok) {
+      const data = await response.json();
+      throw new Error(typeof data.detail === "string" ? data.detail : `Request failed (${response.status})`);
+    }
+    const reader = response.body.getReader(), decoder = new TextDecoder();
+    let pending = "", finished = false;
+    while (true) {
+      const chunk = await reader.read();
+      pending += decoder.decode(chunk.value || new Uint8Array(), {stream: !chunk.done});
+      let end;
+      while ((end = pending.indexOf("\n\n")) !== -1) {
+        const block = pending.slice(0, end); pending = pending.slice(end + 2);
+        const lines = block.split("\n");
+        const type = lines.find(line => line.startsWith("event: "))?.slice(7);
+        const data = JSON.parse(lines.find(line => line.startsWith("data: "))?.slice(6) || "{}");
+        if (type === "stage") $("timeline").textContent += `${data.message} ${data.iteration ? `(#${data.iteration})` : ""}\n`;
+        if (type === "spec") $("timeline").textContent += `Spec: ${data.feature_name}\n${data.test_cases.join(" | ")}\n`;
+        if (type === "review") $("timeline").textContent += `QA #${data.iteration}: ${data.status} (${data.total_tests} tests, ${data.failed_tests} failures, ${data.skipped_tests} skipped)\n${data.execution_output}\n\n`;
+        if (type === "complete") {
+          finished = true;
+          $("result").textContent = `${data.status}: ${data.iterations} attempt(s), ${data.elapsed_seconds}s`;
+          $("code").textContent = `solution.py\n${data.code.implementation_code}\n\ntest_solution.py\n${data.code.test_code}`;
+        }
+        if (type === "error") throw new Error(data.message);
+      }
+      if (chunk.done) break;
+    }
+    if (!finished) throw new Error("Run ended without a final result.");
+  } catch (error) {
+    $("error").textContent = error instanceof Error ? error.message : "Run failed.";
+    $("result").textContent = "Run failed.";
+  } finally { button.disabled = false; }
+});
+</script>
+</body>
+</html>

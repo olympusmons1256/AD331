@@ -1,0 +1,22 @@
+services:
+  sandbox:
+    image: ad331-week09-sandbox:latest
+    build: ./sandbox
+    profiles: [build-only]
+  app:
+    build: .
+    profiles: [socket-demo]
+    environment:
+      SQUAD_MODE: ${SQUAD_MODE:-demo}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      SANDBOX_IMAGE: ad331-week09-sandbox:latest
+    ports:
+      - "127.0.0.1:8009:8009"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    security_opt:
+      - no-new-privileges:true
