@@ -20,5 +20,7 @@ This directory contains each weekly project for the AD331 course.
   - Week 10 project for image/audio multimodal grounding with FastAPI, Whisper, GPT-4o, SSE, and a responsive Next.js canvas.
 - `week-11-automated-evaluation-ci-gate/`
   - Week 11 project for a 50-case RAG evaluation benchmark, rubric judge, CI gate, and regression dashboard.
+- `week-11-production-llmops-observability-cache/`
+  - Separate Week 11 project for Redis semantic caching, OpenTelemetry tracing, and an operations cockpit.
 
 Add new projects here as the term progresses.

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLMOps Live Operations Cockpit</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #0c1323; color: #e6edf7; }
+    main { max-width: 1050px; margin: auto; padding: 2rem; }
+    h1 { margin-bottom: .3rem; } .muted { color: #a7b6c8; }
+    .layout { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; }
+    section { background: #172136; border: 1px solid #2a3952; border-radius: .8rem; padding: 1.2rem; }
+    textarea, button { font: inherit; border-radius: .5rem; padding: .8rem; }
+    textarea { width: 100%; box-sizing: border-box; background: #0c1323; color: white; border: 1px solid #3b506b; min-height: 100px; }
+    label { display: block; margin: .8rem 0; } button { background: #147d78; color: white; border: 0; cursor: pointer; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; } a { color: #6de0d1; } .error { color: #ffa5a5; }
+    @media (max-width: 700px) { .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>LLMOps Live Operations Cockpit</h1>
+  <p class="muted">Inspect semantic-cache decisions and trace a single agent request.</p>
+  <div class="layout">
+    <section>
+      <h2>Chat console</h2>
+      <form id="form">
+        <textarea id="message" maxlength="4000" required placeholder="Ask a static operations question"></textarea>
+        <label><input id="cacheable" type="checkbox"> I confirm this query is static and may be cached for this session</label>
+        <label><input id="tools" type="checkbox"> Use simulated operations tool (bypasses cache)</label>
+        <label><input id="refresh" type="checkbox"> Force refresh (skip lookup)</label>
+        <button type="submit">Run agent</button>
+      </form>
+      <p id="error" class="error" role="alert"></p>
+      <h3>Response</h3><pre id="answer">No request yet.</pre>
+    </section>
+    <section>
+      <h2>Request telemetry</h2>
+      <pre id="telemetry">No request yet.</pre>
+      <a id="trace" hidden target="_blank" rel="noopener noreferrer">Open trace in Jaeger</a>
+      <h2>Process savings</h2>
+      <pre id="metrics">No requests yet.</pre>
+      <p class="muted">Lookup time excludes embedding. Token and cost savings are estimates; embedding calls may still incur charges.</p>
+    </section>
+  </div>
+</main>
+<script>
+  const sessionId = crypto.randomUUID();
+  const byId = id => document.getElementById(id);
+  const form = byId("form");
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = form.querySelector("button");
+    button.disabled = true;
+    byId("error").textContent = "";
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          message: byId("message").value,
+          session_id: sessionId,
+          cacheable: byId("cacheable").checked,
+          use_tools: byId("tools").checked,
+          force_refresh: byId("refresh").checked,
+        }),
+      });
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(typeof data.detail === "string" ? data.detail : `Request failed (${response.status})`);
+      }
+      const data = await response.json();
+      byId("answer").textContent = data.response;
+      const {response: ignored, trace_url, ...telemetry} = data;
+      byId("telemetry").textContent = JSON.stringify(telemetry, null, 2);
+      byId("trace").hidden = !data.tracing_export_enabled;
+      byId("trace").href = trace_url;
+      const metricsResponse = await fetch("/api/metrics");
+      if (!metricsResponse.ok) throw new Error("Could not load process metrics.");
+      byId("metrics").textContent = JSON.stringify(await metricsResponse.json(), null, 2);
+    } catch (error) {
+      byId("error").textContent = error instanceof Error ? error.message : "Request failed.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
