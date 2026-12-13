@@ -16,6 +16,8 @@ This directory contains each weekly project for the AD331 course.
   - Week 7 project for a zero-trust MCP assistant with read-only SQL, live weather, safe arithmetic, and a Streamlit host.
 - `week-08-state-graph-governed-react-agent-hitl-operations/`
   - Week 8 project for a checkpointed LangGraph ReAct agent with human approvals and duplicate-call protection.
+- `week-09-multi-agent-development-squad/`
+  - Week 9 project for a bounded spec-coder-reviewer squad with isolated test execution.
 - `week-10-multimodal-grounding-inspection-assistant/`
   - Week 10 project for image/audio multimodal grounding with FastAPI, Whisper, GPT-4o, SSE, and a responsive Next.js canvas.
 - `week-11-automated-evaluation-ci-gate/`
