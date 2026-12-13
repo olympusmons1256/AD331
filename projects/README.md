@@ -18,5 +18,7 @@ This directory contains each weekly project for the AD331 course.
   - Week 8 project for a checkpointed LangGraph ReAct agent with human approvals and duplicate-call protection.
 - `week-10-multimodal-grounding-inspection-assistant/`
   - Week 10 project for image/audio multimodal grounding with FastAPI, Whisper, GPT-4o, SSE, and a responsive Next.js canvas.
+- `week-11-automated-evaluation-ci-gate/`
+  - Week 11 project for a 50-case RAG evaluation benchmark, rubric judge, CI gate, and regression dashboard.
 
 Add new projects here as the term progresses.
